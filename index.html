@@ -11,14 +11,23 @@
 <p>正在进入红果短剧… <a id="fb" href="https://qwtkn-114-132-96-160.run.pinggy-free.link">点此直接打开</a></p>
 <script>
 (function(){
-  var fb="https://qwtkn-114-132-96-160.run.pinggy-free.link", done=false;
-  function go(u){ if(u){ try{ location.href=u; return true; }catch(e){} } return false; }
-  setTimeout(function(){ if(!done){ done=true; go(fb); } }, 2500);
-  fetch("./entry.json?t="+Date.now(),{cache:"no-store"})
-    .then(function(r){return r.json();})
+  var owner="345420242", repo="hongguo-entry", fb="https://qwtkn-114-132-96-160.run.pinggy-free.link", done=false;
+  function go(u){ if(!done && u){ done=true; try{ document.getElementById('fb').href=u; location.href=u; }catch(e){} } }
+  function b64(s){ try{ var b=atob(s.replace(/\s/g,'')); var a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return new TextDecoder().decode(a); }catch(e){ return ""; } }
+  setTimeout(function(){ go(fb); }, 4000);
+  fetch("https://api.github.com/repos/"+owner+"/"+repo+"/contents/entry.json?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){ return r.json(); })
     .then(function(j){
-      if(!done && j && j.url){ done=true; document.getElementById('fb').href=j.url; go(j.url); }
-    }).catch(function(){});
+      var d = j && j.content ? JSON.parse(b64(j.content)) : j;
+      if(d && d.url){ go(d.url); return; }
+      throw new Error("empty");
+    })
+    .catch(function(){
+      return fetch("./entry.json?t="+Date.now(),{cache:"no-store"})
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(j && j.url) go(j.url); else throw new Error("empty"); });
+    })
+    .catch(function(){ go(fb); });
 })();
 </script>
 </body>
